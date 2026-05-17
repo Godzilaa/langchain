@@ -599,6 +599,29 @@ def test_no_duplicate_tool_calls_when_multiple_tools() -> None:
     assert len(set(ids)) == 2, f"Duplicate tool call IDs found: {ids}"
 
 
+def test_bind_tools_strips_strict_param() -> None:
+    """bind_tools should strip strict from kwargs (Mistral API rejects it)."""
+    chat = ChatMistralAI(model="mistral-large-latest")  # type: ignore[call-arg]
+    bound = chat.bind_tools(
+        [lambda x: x],
+        strict=True,
+        response_format={"type": "json_schema", "json_schema": {"name": "test", "schema": {}}},
+    )
+    assert "strict" not in bound.kwargs
+
+
+def test_bind_tools_passes_response_format() -> None:
+    """response_format should still be passed through bind_tools."""
+    chat = ChatMistralAI(model="mistral-large-latest")  # type: ignore[call-arg]
+    response_format = {"type": "json_schema", "json_schema": {"name": "test", "schema": {}}}
+    bound = chat.bind_tools(
+        [lambda x: x],
+        strict=True,
+        response_format=response_format,
+    )
+    assert bound.kwargs.get("response_format") == response_format
+
+
 def test_profile() -> None:
     model = ChatMistralAI(model="mistral-large-latest")  # type: ignore[call-arg]
     assert model.profile

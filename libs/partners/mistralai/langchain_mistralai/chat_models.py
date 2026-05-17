@@ -855,6 +855,10 @@ class ChatMistralAI(BaseChatModel):
             kwargs: Any additional parameters are passed directly to
                 `self.bind(**kwargs)`.
         """  # noqa: E501
+        # Mistral API does not support `strict` as a top-level parameter
+        # (it is an OpenAI-only concept). Pop it to avoid 422 errors when
+        # agent frameworks (e.g. create_agent) pass strict=True unconditionally.
+        kwargs.pop("strict", None)
         formatted_tools = [convert_to_openai_tool(tool) for tool in tools]
         if tool_choice:
             tool_names = []
